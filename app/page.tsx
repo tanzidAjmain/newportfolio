@@ -22,6 +22,7 @@ const bioRhyme = BioRhyme({
 
 export default function Home() {
   const [needsMotionPermission, setNeedsMotionPermission] = useState(false);
+  const [dance, setDance] = useState("");
   const [motionUnavailable, setMotionUnavailable] = useState(false);
   const [showMotionButton, setShowMotionButton] = useState(true);
   const root = useRef<HTMLDivElement>(null);
@@ -132,9 +133,12 @@ export default function Home() {
         // iOS Safari requires this call to happen directly inside a user gesture.
         if (typeof orientation.requestPermission === "function") {
           const permission = await orientation.requestPermission();
+          
           if (permission !== "granted") {
             setMotionUnavailable(true);
             return false;
+          }else{
+            setDance("Tilt your phone, let's dance!")
           }
         }
         window.addEventListener("deviceorientation", onOrientation);
@@ -331,7 +335,12 @@ export default function Home() {
                 <div className="px-1 py-1 m-1 bg-[#7A1F3D] animate-pulse rounded-full">
 
                 </div>
+              
               </button>}
+
+              <p className={`${bioRhyme.className} text-[#3d1a26] text-xs font-bold text-center sm:text-sm`}>
+                {dance}
+              </p>
               
             <h1 className={`header -mt-2 text-center text-[15vw] md:text-[11rem] font-bold italic  ${bioRhyme.className}`}>hello there </h1>
            </div>

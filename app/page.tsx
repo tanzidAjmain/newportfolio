@@ -23,11 +23,13 @@ const bioRhyme = BioRhyme({
 export default function Home() {
   const [needsMotionPermission, setNeedsMotionPermission] = useState(false);
   const [motionUnavailable, setMotionUnavailable] = useState(false);
+  const [showMotionButton, setShowMotionButton] = useState(true);
   const root = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const pointerRef = useRef({ x: 0, y: 0, time: 0 });
   const desktopPointer = useRef(false);
   const requestMotionRef = useRef<(() => Promise<void>) | null>(null);
+  const buttonLoopRef = useRef<gsap.core.Animation | null>(null);
 
   const startWobble = (event: PointerEvent<HTMLImageElement>) => {
     if (!desktopPointer.current) return;
@@ -186,8 +188,61 @@ export default function Home() {
 
   useEffect(() => {
     gsap.registerPlugin(SplitText);
+    const loader = root.current?.querySelector<HTMLElement>(".loading-bar");
+    const loaderText = loader?.querySelector<HTMLElement>(".split");
+    const counter = loader?.querySelector<HTMLElement>(".counter");
+    const buttonAnims = root.current?.querySelectorAll<HTMLElement>(".button-anim");
+    if (!loader || !loaderText || !counter || !buttonAnims?.length) return;
+
+    const splitLoaderText = new SplitText(loaderText, { type: "chars" });
+    const splitButtonTexts = Array.from(buttonAnims, (button) =>
+      new SplitText(button, { type: "chars" }),
+    );
+
+    const progress = { value: 0 };
+    counter.textContent = "0";
+
+    const loadingTimeline = gsap.timeline();
+    loadingTimeline
+      .to({}, { duration: 0.2 })
+      .to(".pok",{
+        delay:1.4,
+        opacity:0,
+        ease:"power3.inOut",
+      })
+      .from(splitLoaderText.chars, {
+        yPercent: 100,
+        overflow:"hidden",
+        opacity: 0,
+        duration: 0.65,
+        stagger: { amount: 0.2 },
+        ease: "power3.inOut",
+      })
+      .to(".counter",{
+        opacity:1
+      })
+      .to(progress, {
+        value: 100,
+        duration: 1.8,
+        ease: "power2.inOut",
+        snap: { value: 1 },
+        onUpdate: () => {
+          counter.textContent = `${progress.value}`;
+        },
+      })
+      .to(loader, {
+        yPercent: -100,
+        duration: 0.8,
+        ease: "power3.inOut",
+      });
+
     const projects = root.current?.querySelector(".projects");
-    if (!projects) return;
+    if (!projects) {
+      return () => {
+        loadingTimeline.kill();
+        splitLoaderText.revert();
+      };
+    }
 
     const splitText = new SplitText(projects, { type: "lines" });
     const splitText2 = new SplitText(".header h1", { type: "words" });
@@ -220,17 +275,29 @@ export default function Home() {
       ease: "power1.out",
     });
 
-    return () => {
-      tl.kill();
-      splitText.revert();
-    };
-  }, []);
+    // const buttonLoops = splitButtonTexts.map((splitButtonText, index) =>
+     
+    
+    // buttonLoopRef.current = gsap.timeline().add(buttonLoops, 0);
+
+   }, []);
 
   return (
         <div ref={root} className="h-dvh w-full overflow-hidden flex flex-col justify-around items-center bg-[#D5D5D8] text-[#7A1F3D]">
-
+          <div className="loading-bar flex absolute bg-[#D5D5D8]  z-50 w-full h-full shrink-0 flex-row items-center justify-between px-3">
+          
+          <div className="flex flex-row items-center justify-between gap-4">
+            <h1 className={`split ${bioRhyme.className} bold text-l md:text-2xl split-text text-[#7A1F3D] `}>
+              who's that pokemon?
+            </h1>
+             <img  src='/pokemon.png' alt=""  className='pok  h-auto w-[18vw] animate-bounce ml-5 -mt-10 md:w-[8vw] rounded-full '/>
+            </div>
+            <h1 className={` ${bioRhyme.className} opacity-0 counter text-[#7A1F3D] text-2xl font-bold`}>
+         0
+            </h1>
+          </div>
           <div className="flex w-full shrink-0 flex-row items-center mt-2 justify-between px-2 sm:px-4">
-          <p className={`p-2 text-xs sm:text-sm font-bold ${ibmPlexMono.className}`}>portified // folio // tanzid</p>
+          <p className={`p-2 text-xs sm:text-sm font-bold ${ibmPlexMono.className}`}>folio // tanzid</p>
           <div className="flex flex-row items-center justify-center gap-2">
 
           <div className="m-1 flex shrink-0 flex-row items-center justify-center border-l-2 border-[#7A1F3D] bg-[#BBDF32] p-1 font-bold cursor-pointer hover:scale-105">
@@ -248,18 +315,24 @@ export default function Home() {
           <div className="heroText flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-2 px-4">
            <div className="header flex min-h-0 flex-col items-center justify-center">
             <img ref={imageRef} src='/chopa3.png' alt="" onPointerEnter={startWobble} onPointerDown={startWobble} onPointerMove={moveWobble} onPointerUp={stopWobble} onPointerCancel={stopWobble} onPointerLeave={stopWobble} style={{ touchAction: "pan-y" }} className='chopa h-auto w-[35vw] md:w-[14vw] rounded-full -mt-20'/>
-            {needsMotionPermission && (
-              <button
-                type="button"
-                onClick={() => void requestMotionRef.current?.()}
-                className={`${ibmPlexMono.className} -mt-3 rounded border-l-2 border-[#7A1F3D] bg-[#BBDF32] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
+            
+               {showMotionButton && <button
+               type="button"
+                onClick={() => {
+                  buttonLoopRef.current?.kill();
+                  setShowMotionButton(false);
+                }}
+                className={`button-anim ${bioRhyme.className} m-3 flex  border border-[#7A1F3D] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
               >
-                {motionUnavailable ? "motion access unavailable" : "enable tilt"}
-              </button>
-            )}
+                {motionUnavailable ? "motion access unavailable, unclucky of you!" : "see my head jiggle with your phone!"}
+                <div className="px-1 py-1 m-1 bg-[#7A1F3D] animate-pulse rounded-full">
+
+                </div>
+              </button>}
+              
             <h1 className={`header -mt-2 text-center text-[15vw] md:text-[11rem] font-bold italic  ${bioRhyme.className}`}>hello there </h1>
            </div>
-            
+           
            <div className="flex w-full max-w-5xl flex-col items-center justify-center gap-3 sm:flex-row sm:items-start sm:gap-8">
             
             <div className="projects w-[90%] max-w-md text-left sm:w-1/2">

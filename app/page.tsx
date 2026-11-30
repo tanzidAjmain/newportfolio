@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { IBM_Plex_Mono , BioRhyme} from "next/font/google";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
 import gsap from "gsap";
 import Link from "next/link";
 import { SplitText } from "gsap/all";
@@ -20,7 +21,168 @@ const bioRhyme = BioRhyme({
 
 
 export default function Home() {
+  const [needsMotionPermission, setNeedsMotionPermission] = useState(false);
+  const [motionUnavailable, setMotionUnavailable] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const pointerRef = useRef({ x: 0, y: 0, time: 0 });
+  const desktopPointer = useRef(false);
+  const requestMotionRef = useRef<(() => Promise<void>) | null>(null);
+
+  const startWobble = (event: PointerEvent<HTMLImageElement>) => {
+    if (!desktopPointer.current) return;
+    const image = imageRef.current;
+    if (!image) return;
+
+    gsap.killTweensOf(image);
+    pointerRef.current = { x: event.clientX, y: event.clientY, time: performance.now() };
+  };
+
+  const moveWobble = (event: PointerEvent<HTMLImageElement>) => {
+    if (!desktopPointer.current) return;
+    const image = imageRef.current;
+    if (!image) return;
+
+    const { x, y, time } = pointerRef.current;
+    const now = performance.now();
+    const elapsed = Math.max(now - time, 1);
+    const velocityX = ((event.clientX - x) / elapsed) * 13;
+    const velocityY = ((event.clientY - y) / elapsed) * 13;
+    pointerRef.current = { x: event.clientX, y: event.clientY, time: now };
+
+    // Pointer velocity drives the offset and tilt; the elastic ease adds a springy wobble.
+    gsap.to(image, {
+      x: gsap.utils.clamp(-24, 24, velocityX * 1.1),
+      y: gsap.utils.clamp(-18, 18, velocityY * 1.1),
+      rotation: gsap.utils.clamp(-20, 20, velocityX * 1.2),
+      rotationX: gsap.utils.clamp(-16, 16, -velocityY),
+      rotationY: gsap.utils.clamp(-16, 16, velocityX ),
+      duration: 0.85,
+      ease: "elastic.out(1, 0.5)",
+      transformPerspective: 700,
+    });
+  };
+
+  const stopWobble = () => {
+    if (!desktopPointer.current) return;
+    const image = imageRef.current;
+    if (!image) return;
+
+    gsap.killTweensOf(image);
+    gsap.to(image, {
+      rotation: 0,
+      rotationX: 0,
+      rotationY: 0,
+      x: 0,
+      y: 0,
+      duration: 1.1,
+      ease: "elastic.out(1, 0.45)",
+      overwrite: "auto",
+    });
+  };
+
+  
+   
+
+  useEffect(() => {
+  
+
+
+
+    const image = imageRef.current;
+    if (!image) return;
+
+    const desktopQuery = window.matchMedia("(min-width: 768px) and (pointer: fine)");
+    desktopPointer.current = desktopQuery.matches;
+    const resetImage = () => {
+      gsap.killTweensOf(image);
+      gsap.to(image, { x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0, duration: 0.5, ease: "power2.out" });
+    };
+    const onBreakpointChange = (event: MediaQueryListEvent) => {
+      desktopPointer.current = event.matches;
+      resetImage();
+    };
+    desktopQuery.addEventListener("change", onBreakpointChange);
+
+    let targetX = 0;
+    let targetY = 0;
+    let frame = 0;
+    let currentX = 0;
+    let currentY = 0;
+    const onOrientation = (event: DeviceOrientationEvent) => {
+      if (desktopPointer.current || event.gamma === null || event.beta === null) return;
+      // Map the usual phone tilt range to a restrained, natural image movement.
+      targetX = gsap.utils.clamp(-18, 18, event.gamma * 0.65);
+      targetY = gsap.utils.clamp(-14, 14, (event.beta - 45) * 0.35);
+      if (!frame) frame = requestAnimationFrame(animateTilt);
+    };
+    const startMotion = async () => {
+      const orientation = typeof DeviceOrientationEvent === "undefined"
+        ? undefined
+        : DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+            requestPermission?: () => Promise<PermissionState>;
+          };
+      if (!orientation) {
+        setMotionUnavailable(true);
+        return;
+      }
+      try {
+        // iOS Safari requires this call to happen directly inside a user gesture.
+        if (typeof orientation.requestPermission === "function") {
+          const permission = await orientation.requestPermission();
+          if (permission !== "granted") {
+            setMotionUnavailable(true);
+            return;
+          }
+        }
+        window.addEventListener("deviceorientation", onOrientation);
+        setNeedsMotionPermission(false);
+        setMotionUnavailable(false);
+      } catch {
+        // Safari can reject when motion access is disabled in its site settings.
+        setMotionUnavailable(true);
+      }
+    };
+    requestMotionRef.current = startMotion;
+    const animateTilt = () => {
+      frame = 0;
+      currentX += (targetX - currentX) * 0.12;
+      currentY += (targetY - currentY) * 0.12;
+      gsap.set(image, {
+        x: currentX,
+        y: currentY,
+        rotation: currentX * 0.35,
+        rotationX: -currentY * 0.55,
+        rotationY: currentX * 0.65,
+        transformPerspective: 700,
+      });
+      if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+        frame = requestAnimationFrame(animateTilt);
+      }
+    };
+
+    if (!desktopPointer.current) {
+      const orientation = typeof DeviceOrientationEvent === "undefined"
+        ? undefined
+        : DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+            requestPermission?: () => Promise<PermissionState>;
+          };
+      if (typeof orientation?.requestPermission === "function") {
+        // Show a control so iOS Safari can request permission from a user gesture.
+        setNeedsMotionPermission(true);
+      } else if (orientation) {
+        window.addEventListener("deviceorientation", onOrientation);
+      } else {
+        setNeedsMotionPermission(true);
+      }
+    }
+    return () => {
+      desktopQuery.removeEventListener("change", onBreakpointChange);
+      window.removeEventListener("deviceorientation", onOrientation);
+      requestMotionRef.current = null;
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   useEffect(() => {
     gsap.registerPlugin(SplitText);
@@ -85,10 +247,19 @@ export default function Home() {
 
           <div className="heroText flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-2 px-4">
            <div className="header flex min-h-0 flex-col items-center justify-center">
-            <img src='/chopa3.png' alt="" className='chopa h-auto  w-[35vw] md:w-[14vw] rounded-full -mt-20 duration-300'/>
+            <img ref={imageRef} src='/chopa3.png' alt="" onPointerEnter={startWobble} onPointerDown={startWobble} onPointerMove={moveWobble} onPointerUp={stopWobble} onPointerCancel={stopWobble} onPointerLeave={stopWobble} style={{ touchAction: "pan-y" }} className='chopa h-auto w-[35vw] md:w-[14vw] rounded-full -mt-20'/>
+            {needsMotionPermission && (
+              <button
+                type="button"
+                onClick={() => void requestMotionRef.current?.()}
+                className={`${ibmPlexMono.className} -mt-3 rounded border-l-2 border-[#7A1F3D] bg-[#BBDF32] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
+              >
+                {motionUnavailable ? "motion access unavailable" : "enable tilt"}
+              </button>
+            )}
             <h1 className={`header -mt-2 text-center text-[15vw] md:text-[11rem] font-bold italic  ${bioRhyme.className}`}>hello there </h1>
            </div>
-
+            
            <div className="flex w-full max-w-5xl flex-col items-center justify-center gap-3 sm:flex-row sm:items-start sm:gap-8">
             
             <div className="projects w-[90%] max-w-md text-left sm:w-1/2">

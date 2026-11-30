@@ -28,7 +28,7 @@ export default function Home() {
   const imageRef = useRef<HTMLImageElement>(null);
   const pointerRef = useRef({ x: 0, y: 0, time: 0 });
   const desktopPointer = useRef(false);
-  const requestMotionRef = useRef<(() => Promise<void>) | null>(null);
+  const requestMotionRef = useRef<(() => Promise<boolean>) | null>(null);
   const buttonLoopRef = useRef<gsap.core.Animation | null>(null);
 
   const startWobble = (event: PointerEvent<HTMLImageElement>) => {
@@ -126,7 +126,7 @@ export default function Home() {
           };
       if (!orientation) {
         setMotionUnavailable(true);
-        return;
+        return false;
       }
       try {
         // iOS Safari requires this call to happen directly inside a user gesture.
@@ -134,15 +134,17 @@ export default function Home() {
           const permission = await orientation.requestPermission();
           if (permission !== "granted") {
             setMotionUnavailable(true);
-            return;
+            return false;
           }
         }
         window.addEventListener("deviceorientation", onOrientation);
         setNeedsMotionPermission(false);
         setMotionUnavailable(false);
+        return true;
       } catch {
         // Safari can reject when motion access is disabled in its site settings.
         setMotionUnavailable(true);
+        return false;
       }
     };
     requestMotionRef.current = startMotion;
@@ -318,9 +320,10 @@ export default function Home() {
             
                {showMotionButton && <button
                type="button"
-                onClick={() => {
+                onClick={async () => {
                   buttonLoopRef.current?.kill();
-                  setShowMotionButton(false);
+                  const started = await requestMotionRef.current?.();
+                  if (started) setShowMotionButton(false);
                 }}
                 className={`button-anim ${bioRhyme.className} m-3 flex  border border-[#7A1F3D] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
               >

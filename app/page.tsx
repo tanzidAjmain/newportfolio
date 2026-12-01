@@ -1,11 +1,12 @@
 "use client";
 import Image from "next/image";
-import { IBM_Plex_Mono , BioRhyme} from "next/font/google";
+import { IBM_Plex_Mono , Instrument_Serif} from "next/font/google";
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import gsap from "gsap";
 import Link from "next/link";
-import { SplitText } from "gsap/all";
+import { ScrollTrigger, SplitText } from "gsap/all";
+import Lenis from "lenis";
 
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--plex-mono",
@@ -13,38 +14,32 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ["400", "500", "600", "700"],
 });
 
-const bioRhyme = BioRhyme({
-  variable: "--bio-rhyme",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const bioRhyme = Instrument_Serif({
+ weight:'400'
 });
 
 
 export default function Home() {
-  const [needsMotionPermission, setNeedsMotionPermission] = useState(false);
-  const [dance, setDance] = useState("");
   const [motionUnavailable, setMotionUnavailable] = useState(false);
   const [showMotionButton, setShowMotionButton] = useState(true);
+  const [dw,setDw] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const pointerRef = useRef({ x: 0, y: 0, time: 0 });
   const desktopPointer = useRef(false);
   const requestMotionRef = useRef<(() => Promise<boolean>) | null>(null);
-  const buttonLoopRef = useRef<gsap.core.Animation | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+  const loadingActive = useRef(true);
 
   const startWobble = (event: PointerEvent<HTMLImageElement>) => {
-    if (!desktopPointer.current) return;
-    const image = imageRef.current;
-    if (!image) return;
-
-    gsap.killTweensOf(image);
+    if (!desktopPointer.current || !imageRef.current) return;
+    gsap.killTweensOf(imageRef.current);
     pointerRef.current = { x: event.clientX, y: event.clientY, time: performance.now() };
   };
 
   const moveWobble = (event: PointerEvent<HTMLImageElement>) => {
-    if (!desktopPointer.current) return;
     const image = imageRef.current;
-    if (!image) return;
+    if (!desktopPointer.current || !image) return;
 
     const { x, y, time } = pointerRef.current;
     const now = performance.now();
@@ -53,54 +48,45 @@ export default function Home() {
     const velocityY = ((event.clientY - y) / elapsed) * 13;
     pointerRef.current = { x: event.clientX, y: event.clientY, time: now };
 
-    // Pointer velocity drives the offset and tilt; the elastic ease adds a springy wobble.
     gsap.to(image, {
       x: gsap.utils.clamp(-24, 24, velocityX * 1.1),
       y: gsap.utils.clamp(-18, 18, velocityY * 1.1),
       rotation: gsap.utils.clamp(-20, 20, velocityX * 1.2),
       rotationX: gsap.utils.clamp(-16, 16, -velocityY),
-      rotationY: gsap.utils.clamp(-16, 16, velocityX ),
+      rotationY: gsap.utils.clamp(-16, 16, velocityX),
       duration: 0.85,
       ease: "elastic.out(1, 0.5)",
       transformPerspective: 700,
+      overwrite: "auto",
     });
   };
 
   const stopWobble = () => {
-    if (!desktopPointer.current) return;
     const image = imageRef.current;
-    if (!image) return;
-
-    gsap.killTweensOf(image);
+    if (!desktopPointer.current || !image) return;
     gsap.to(image, {
+      x: 0,
+      y: 0,
       rotation: 0,
       rotationX: 0,
       rotationY: 0,
-      x: 0,
-      y: 0,
       duration: 1.1,
       ease: "elastic.out(1, 0.45)",
       overwrite: "auto",
     });
   };
 
-  
-   
-
   useEffect(() => {
-  
-
-
-
+    setDw(window.innerWidth);
     const image = imageRef.current;
     if (!image) return;
 
     const desktopQuery = window.matchMedia("(min-width: 768px) and (pointer: fine)");
     desktopPointer.current = desktopQuery.matches;
-    const resetImage = () => {
-      gsap.killTweensOf(image);
-      gsap.to(image, { x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0, duration: 0.5, ease: "power2.out" });
-    };
+    const resetImage = () => gsap.to(image, {
+      x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0,
+      duration: 0.5, ease: "power2.out", overwrite: "auto",
+    });
     const onBreakpointChange = (event: MediaQueryListEvent) => {
       desktopPointer.current = event.matches;
       resetImage();
@@ -109,12 +95,27 @@ export default function Home() {
 
     let targetX = 0;
     let targetY = 0;
-    let frame = 0;
     let currentX = 0;
     let currentY = 0;
+    let frame = 0;
+    const animateTilt = () => {
+      frame = 0;
+      currentX += (targetX - currentX) * 0.25;
+      currentY += (targetY - currentY) * 0.25;
+      gsap.set(image, {
+        x: currentX,
+        y: currentY,
+        rotation: currentX * 0.55,
+        rotationX: -currentY * 0.55,
+        rotationY: currentX * 0.75,
+        transformPerspective: 700,
+      });
+      if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+        frame = requestAnimationFrame(animateTilt);
+      }
+    };
     const onOrientation = (event: DeviceOrientationEvent) => {
       if (desktopPointer.current || event.gamma === null || event.beta === null) return;
-      // Map the usual phone tilt range to a restrained, natural image movement.
       targetX = gsap.utils.clamp(-18, 18, event.gamma * 0.65);
       targetY = gsap.utils.clamp(-14, 14, (event.beta - 45) * 0.35);
       if (!frame) frame = requestAnimationFrame(animateTilt);
@@ -130,65 +131,102 @@ export default function Home() {
         return false;
       }
       try {
-        // iOS Safari requires this call to happen directly inside a user gesture.
         if (typeof orientation.requestPermission === "function") {
           const permission = await orientation.requestPermission();
-          
           if (permission !== "granted") {
             setMotionUnavailable(true);
             return false;
-          }else{
-            setDance("Tilt your phone, let's dance!")
           }
         }
         window.addEventListener("deviceorientation", onOrientation);
-        setNeedsMotionPermission(false);
         setMotionUnavailable(false);
         return true;
       } catch {
-        // Safari can reject when motion access is disabled in its site settings.
         setMotionUnavailable(true);
         return false;
       }
     };
     requestMotionRef.current = startMotion;
-    const animateTilt = () => {
-      frame = 0;
-      currentX += (targetX - currentX) * 0.12;
-      currentY += (targetY - currentY) * 0.12;
-      gsap.set(image, {
-        x: currentX,
-        y: currentY,
-        rotation: currentX * 0.35,
-        rotationX: -currentY * 0.55,
-        rotationY: currentX * 0.65,
-        transformPerspective: 700,
-      });
-      if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
-        frame = requestAnimationFrame(animateTilt);
-      }
-    };
 
-    if (!desktopPointer.current) {
-      const orientation = typeof DeviceOrientationEvent === "undefined"
-        ? undefined
-        : DeviceOrientationEvent as typeof DeviceOrientationEvent & {
-            requestPermission?: () => Promise<PermissionState>;
-          };
-      if (typeof orientation?.requestPermission === "function") {
-        // Show a control so iOS Safari can request permission from a user gesture.
-        setNeedsMotionPermission(true);
-      } else if (orientation) {
-        window.addEventListener("deviceorientation", onOrientation);
-      } else {
-        setNeedsMotionPermission(true);
-      }
-    }
     return () => {
       desktopQuery.removeEventListener("change", onBreakpointChange);
       window.removeEventListener("deviceorientation", onOrientation);
       requestMotionRef.current = null;
       if (frame) cancelAnimationFrame(frame);
+      gsap.killTweensOf(image);
+    };
+  }, []);
+
+  useEffect(() => {
+    gsap.registerPlugin(SplitText, ScrollTrigger);
+    const cardDescriptions = root.current?.querySelectorAll<HTMLElement>(".project-card-description");
+    if (!cardDescriptions?.length) return;
+
+    const splits = Array.from(cardDescriptions, (description) =>
+      new SplitText(description, { type: "words" }),
+    );
+
+    const animations = splits.map((split, index) =>
+      gsap.from(split.words, {
+        opacity: 0,
+        yPercent: 110,
+        duration: 0.65,
+        stagger: { amount: 0.2 },
+        ease: "power3.inOut",
+        scrollTrigger: {
+          trigger: cardDescriptions[index],
+          start: "top 85%",
+          once: true,
+        },
+      }),
+    );
+
+    return () => {
+      animations.forEach((animation) => {
+        animation.scrollTrigger?.kill();
+        animation.kill();
+      });
+      splits.forEach((split) => split.revert());
+    };
+  }, []);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const eye = root.current?.querySelector<HTMLElement>(".eye");
+    const pupil = eye?.querySelector<SVGCircleElement>(".eye-pupil");
+    if (!eye || !pupil) return;
+
+    const gaze = gsap.to(pupil, {
+      y: 15,
+      ease: "none",
+      scrollTrigger: {
+        trigger: eye,
+        start: "top bottom",
+        end: "bottom center",
+        scrub: 0.5,
+      },
+    });
+
+    const about = root.current?.querySelector<HTMLElement>(".about");
+    if (!about) return;
+
+    const aboutAnim = gsap.to(about, {
+      opacity: 1,
+      y: -15,
+      ease: "none",
+      scrollTrigger: {
+        trigger: about,
+        start: "top bottom",
+        end: "top center",
+        scrub: 0.5,
+      },
+    });
+
+    return () => {
+      gaze.scrollTrigger?.kill();
+      gaze.kill();
+      aboutAnim.scrollTrigger?.kill();
+      aboutAnim.kill();
     };
   }, []);
 
@@ -197,13 +235,18 @@ export default function Home() {
     const loader = root.current?.querySelector<HTMLElement>(".loading-bar");
     const loaderText = loader?.querySelector<HTMLElement>(".split");
     const counter = loader?.querySelector<HTMLElement>(".counter");
-    const buttonAnims = root.current?.querySelectorAll<HTMLElement>(".button-anim");
-    if (!loader || !loaderText || !counter || !buttonAnims?.length) return;
+    if (!loader || !loaderText || !counter) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    loadingActive.current = true;
+    
+    const splitText2 = new SplitText(".header h1", { type: "chars" });
+    const splitText3 = new SplitText(".works ", { type: "lines" });
+
 
     const splitLoaderText = new SplitText(loaderText, { type: "chars" });
-    const splitButtonTexts = Array.from(buttonAnims, (button) =>
-      new SplitText(button, { type: "chars" }),
-    );
+   
 
     const progress = { value: 0 };
     counter.textContent = "0";
@@ -213,13 +256,12 @@ export default function Home() {
       .to({}, { duration: 0.2 })
       .to(".pok",{
         delay:1.4,
-        opacity:0,
+        // opacity:0,
         ease:"power3.inOut",
       })
       .from(splitLoaderText.chars, {
-        yPercent: 100,
-        overflow:"hidden",
-        opacity: 0,
+        opacity:0,
+        yPercent:110,
         duration: 0.65,
         stagger: { amount: 0.2 },
         ease: "power3.inOut",
@@ -240,39 +282,25 @@ export default function Home() {
         yPercent: -100,
         duration: 0.8,
         ease: "power3.inOut",
-      });
-
-    const projects = root.current?.querySelector(".projects");
-    if (!projects) {
-      return () => {
-        loadingTimeline.kill();
-        splitLoaderText.revert();
-      };
-    }
-
-    const splitText = new SplitText(projects, { type: "lines" });
-    const splitText2 = new SplitText(".header h1", { type: "words" });
-    const splitText3 = new SplitText(".works ", { type: "lines" });
-    const tl = gsap.timeline({ defaults: { ease: "power1.out" } });
-
-    tl.from(splitText2.words, {
-      delay: 0.2,
+        onComplete: () => {
+          loadingActive.current = false;
+          document.body.style.overflow = previousOverflow;
+          lenisRef.current?.start();
+        },
+      })
+      .from(splitText2.chars, {
       opacity: 0,
-      stagger: 0.25,
+      stagger: 0.05,
       y: 20,
-      duration: 1,
-    });
-
-    tl.from(splitText.lines, {
-      delay: 0.5,
-      opacity: 0,
-      y: -10,
-      duration: 1,
-      stagger: 0.25,
-      ease: "power1.out",
+      duration: 0.25,
     })
-
-    tl.from(splitText3.lines, {
+    .to(".bio",{
+      opacity:1,
+      y:-20,
+      duration:0.65,
+      ease:"power3.inOut",
+    })
+    .from(splitText3.lines, {
       delay: 0.1,
       opacity: 0,
       y: 20,
@@ -281,30 +309,53 @@ export default function Home() {
       ease: "power1.out",
     });
 
-    // const buttonLoops = splitButtonTexts.map((splitButtonText, index) =>
-     
-    
-    // buttonLoopRef.current = gsap.timeline().add(buttonLoops, 0);
-
+    return () => {
+      loadingTimeline.kill();
+      loadingActive.current = false;
+      document.body.style.overflow = previousOverflow;
+      lenisRef.current?.start();
+    };
    }, []);
 
+  useEffect(() => {
+    const lenis = new Lenis({ smoothWheel: true, syncTouch: false, lerp: 0.1 });
+    lenisRef.current = lenis;
+    if (loadingActive.current) lenis.stop();
+    const onTick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(onTick);
+
+    return () => {
+      gsap.ticker.remove(onTick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
   return (
-        <div ref={root} className="h-dvh w-full overflow-hidden flex flex-col justify-around items-center bg-[#D5D5D8] text-[#7A1F3D]">
-          <div className="loading-bar flex absolute bg-[#D5D5D8]  z-50 w-full h-full shrink-0 flex-row items-center justify-between px-3">
+        <div ref={root} className="min-h-screen w-full overflow-x-hidden flex flex-col justify-around items-center bg-[#D5D5D8] text-[#7A1F3D]">
+          <div className="scroll-content flex w-full flex-col items-center">
+          <div className="loading-bar fixed inset-0 bg-[#D5D5D8] z-50 w-screen h-screen shrink-0 px-3">
           
-          <div className="flex flex-row items-center justify-between gap-4">
+          <div className="flex w-full h-full flex-col items-center m-5 justify-center gap-4">
+             <img  src='/pokemon.png' alt=""  className='pok  h-auto w-[18vw] animate-bounce  -mt-10 md:w-[8vw] rounded-full '/>
             <h1 className={`split ${bioRhyme.className} bold text-l md:text-2xl split-text text-[#7A1F3D] `}>
               who's that pokemon?
             </h1>
-             <img  src='/pokemon.png' alt=""  className='pok  h-auto w-[18vw] animate-bounce ml-5 -mt-10 md:w-[8vw] rounded-full '/>
             </div>
-            <h1 className={` ${bioRhyme.className} opacity-0 counter text-[#7A1F3D] text-2xl font-bold`}>
-         0
+            <div className="fixed bottom-0 right-0 flex flex-row items-center justify-center gap-2">
+            <h1 className={` ${bioRhyme.className}  opacity-0 counter text-[#7A1F3D] text-[25vw] md:text-[13vw] m-3 font-bold`}> 0
             </h1>
+            </div>
           </div>
+
           <div className="flex w-full shrink-0 flex-row items-center mt-2 justify-between px-2 sm:px-4">
-          <p className={`p-2 text-xs sm:text-sm font-bold ${ibmPlexMono.className}`}>folio // tanzid</p>
-          <div className="flex flex-row items-center justify-center gap-2">
+            
+            {/* <div className="flex flex-row items-center justify-center gap-2"> */}
+             <p className={`p-2 text-l sm:text-l font-bold ${ibmPlexMono.className}`}>FOLIO.TANZID//</p>
+             <img className="w-10 m-3 z-1 h-auto rounded-full  animate-spin duration-7000" src='/spiral.png'/>
+            {/* </div> */}
+
+          {/* <div className="flex flex-row items-center justify-center gap-2">
 
           <div className="m-1 flex shrink-0 flex-row items-center justify-center border-l-2 border-[#7A1F3D] bg-[#BBDF32] p-1 font-bold cursor-pointer hover:scale-105">
           <a href='mailto:hellotanzid@gmail.com' className={`${ibmPlexMono.className} pl-3 text-sm text-[#7A1F3D]`}>say hi</a>
@@ -315,64 +366,199 @@ export default function Home() {
               <img  src="/instagram.svg"  className="bg-[#BBDF32]  stroke-[#7A1F3D] border-l-2 border-[#7A1F3D] p-2 " alt="" />
             </Link>
           </div>
-          </div>
+          </div> */}
           </div>
 
-          <div className="heroText flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-2 px-4">
+          <div className="heroText flex w-full flex-col items-center justify-center gap-2 px-4">
            <div className="header flex min-h-0 flex-col items-center justify-center">
-            <img ref={imageRef} src='/chopa3.png' alt="" onPointerEnter={startWobble} onPointerDown={startWobble} onPointerMove={moveWobble} onPointerUp={stopWobble} onPointerCancel={stopWobble} onPointerLeave={stopWobble} style={{ touchAction: "pan-y" }} className='chopa h-auto w-[35vw] md:w-[14vw] rounded-full -mt-20'/>
-            
-               {showMotionButton && <button
-               type="button"
+
+           <div className="min-h-full flex flex-col items-center justify-end gap-2">
+            <img
+              ref={imageRef}
+              src="/chopa3.png"
+              alt="Chopa mascot"
+              onPointerEnter={startWobble}
+              onPointerDown={startWobble}
+              onPointerMove={moveWobble}
+              onPointerUp={stopWobble}
+              onPointerCancel={stopWobble}
+              onPointerLeave={stopWobble}
+              style={{ touchAction: "pan-y" }}
+              className="h-auto -mb-20 w-[55vw] md:w-[14vw]"
+            />
+            {showMotionButton && dw<1000 && (
+              <button
+                type="button"
                 onClick={async () => {
-                  buttonLoopRef.current?.kill();
                   const started = await requestMotionRef.current?.();
                   if (started) setShowMotionButton(false);
                 }}
-                className={`button-anim ${bioRhyme.className} m-3 flex  border border-[#7A1F3D] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
+                className={`${bioRhyme.className} mt-10 flex border border-[#7A1F3D] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
               >
-                {motionUnavailable ? "motion access unavailable, unclucky of you!" : "see my head jiggle with your phone!"}
-                <div className="px-1 py-1 m-1 bg-[#7A1F3D] animate-pulse rounded-full">
+                {motionUnavailable ? "motion access unavailable" : "tilt your phone to make me wobble"}
+                <span aria-hidden="true" className="m-1 rounded-full bg-[#7A1F3D] px-1 py-1 animate-pulse" />
+              </button>
+            )}
 
-                </div>
-              
-              </button>}
+            <div className="w-full flex justify-center flex-col">
+            <h1
+                className={`${bioRhyme.className} text-center text-[23vw] md:text-[11rem] font-bold mt-10`}
+                >
+            hello there
+            </h1>
 
-              <p className={`${bioRhyme.className} text-[#3d1a26] text-xs font-bold text-center sm:text-sm`}>
-                {dance}
-              </p>
-              
-            <h1 className={`header -mt-2 text-center text-[15vw] md:text-[11rem] font-bold italic  ${bioRhyme.className}`}>hello there </h1>
-           </div>
+          <div className="flex flex-row px-4 text-left w-auto max-w-2xl items-center sm:px-4">
+            <p className={`bio opacity-0 ${bioRhyme.className} mb-10  text-justify sm:text-lg`}>
+              This is Tanzid, a really friendly neighborhood BBA guy and a full stack Web Dev. having a knack for code, design, and everything in between. Also Good in arts and dissecting creative fields and spectrum. I can help you with your niche to standout in this saturation.
+            </p>
+          </div>
+          <div className="eye flex w-full flex-row items-center justify-center py-4" aria-label="Scroll down">
+            {/* <div> */}
+            <img src='/eyeback.png' className="w-35 -mt-4 absolute "/>
+            <svg viewBox="0 0 120 72" className="h-14 -mt-4 z-10 w-24 overflow-visible" role="img" aria-hidden="true">
+              <defs>
+                <clipPath id="eye-shape-clip">
+                  <path d="M8 36C20 17 39 8 60 8s40 9 52 28C100 55 81 64 60 64S20 55 8 36Z" />
+                </clipPath>
+              </defs>
+              <path d="M8 36C20 17 39 8 60 8s40 9 52 28C100 55 81 64 60 64S20 55 8 36Z" fill="#D5D5D8" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
+              <g clipPath="url(#eye-shape-clip)">
+                <circle className="eye-pupil" cx="60" cy="34" r="15" fill="currentColor" />
+                <circle className="eye-pupil" cx="65" cy="29" r="4" fill="#F4EDEF" />
+              </g>
+            </svg>
+            {/* </div> */}
+          </div>
+          </div>
+          </div>
+        </div>
+                    
            
-           <div className="flex w-full max-w-5xl flex-col items-center justify-center gap-3 sm:flex-row sm:items-start sm:gap-8">
-            
-            <div className="projects w-[90%] max-w-md text-left sm:w-1/2">
-              <p className={`${bioRhyme.className} text-xs overflow-hidden h-full text-justify sm:text-sm`}>This is Tanzid, a really friendly neighborhood BBA guy and a full stack Web Dev. with a knack for code, design, and everything in between. Also Good in art and dissecting creative fields and spectrum. I can help you with your niche to standout in this saturation.</p>
-            </div>
-            
-            <div className="works mt-1 flex w-full flex-col justify-end border-0 p-2 sm:mt-0 sm:w-1/2 sm:p-3">
-              <p className={`${ibmPlexMono.className} mt-0 cursor-pointer bg-[#BBDF32] p-2 text-xs font-bold sm:text-sm`}>
-                Work List worth showing:
-              </p>
-              <a href='https://byshunno.vercel.app' className={`${bioRhyme.className} my-1 p-1 text-xs transition-colors duration-300 hover:bg-[#BBDF32] sm:text-sm`}>1. House of shunno/o/oshim</a>
-              <Link href='/cliapp' className={`${bioRhyme.className} my-1 p-1 text-xs transition-colors duration-300 hover:bg-[#BBDF32] sm:text-sm`}>2. [ The Project we will be working on ! ]</Link>
-            </div>
-           </div>
+          </div>
 
           </div>
 
-          <div className="flex w-full  flex-row flex-wrap items-center justify-between text-xs sm:px-4 sm:text-sm">
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
-            <p className={`${bioRhyme.className} font-bold`}>bleh</p>
+          <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+            <h1
+            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            >
+            All About
+            </h1>
+            <img src='/spiral.png' className="w-24 rounded-full animate-spin duration-70000 h-auto absolute" />
+            <h1
+            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            >
+            All About
+            </h1>
+            </section>
+
+            <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+            <div className={` ${bioRhyme.className} about opacity-0 border px-25 py-35 rounded-full text-center text-[3rem] flex flex-col items-center justify-center gap-2 `}>
+            <img src='/eyeback.png' className="w-35 -mt-4  "/>
+              <h1 className="">Creative Direction</h1>
+              <h1>Branding</h1>
+              <h1>Web Design</h1>
+              <h1>Front-End</h1>
+              <h1>Back-End</h1>
+            </div>
+            </section>
+
+          <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+            <h1
+            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            >
+            Selected Works
+            </h1>
+            <img src='/spiral.png' className="w-24 rounded-full animate-spin duration-70000 h-auto absolute" />
+            <h1
+            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            >
+            Selected Works
+            </h1>
+            </section>
+
+          <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+          <div className="flex flex-col items-centers">
+            {/* card */}
+            <div className="max-w-2xl h-2xl w-auto p-2">
+              <div className={` ${ibmPlexMono.className} w-full flex-row flex items-center justify-end `}>
+                <Link href='https://byshunno.vercel.app'>
+                  <h1 className="text-[#7A1F3D] border p-2 cursor-pointer hover:underline text-xl my-5">
+                    SHUNNO/O/OSHIM
+                  </h1>
+                </Link>
+              </div>
+                <Link href='https://byshunno.vercel.app'>
+                  <img className="w-2xl h-auto border" src='/project.png' alt="Riptide project artwork" />
+              </Link>
+              <div className="flex flex-col items-end justify-end py-4 gap-2">
+                <div className="flex flex-row items-center justify-between w-full">
+                <p className={`${bioRhyme.className} text-9xl px-10 py-10 border rounded-full`}>1</p>
+                <p className={`project-card-description ${bioRhyme.className} mx-3 max-w-2xs`}>
+                  Shunno O oshim is a Avant garde perfume house, Main objective was the design language that aligned with the extravagance while not being cluttered with low-cost backend management.
+                </p>
+                </div>
+              </div>
+            </div>
+
+             <div className="max-w-2xl h-2xl w-auto  mt-10 p-2">
+              <div className={` ${ibmPlexMono.className} w-full  flex-row flex items-start`}>
+                <div className="w-full  flex flex-row justify-end " onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}>
+                  <h1 onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })} className="text-[#7A1F3D] p-2  border  cursor-pointer hover:underline text-xl my-5">
+                    YOUR PROJECT
+                  </h1>
+                </div>
+              </div>
+              <div>
+                  <div className="max-w-2xl h-[40vh] w-auto  border" >
+                  <h1 className="p-2">LET'S BUILD THIS TOGETHER.</h1>
+                  </div>
+              </div>
+              <div className="flex flex-col items-end justify-end py-4 gap-2">
+                <div className="flex flex-row items-center justify-between w-full">
+                <p className={`${bioRhyme.className} text-9xl px-10 py-10 border rounded-full`}>2</p>
+                <p className={`project-card-description ${bioRhyme.className} mx-3 max-w-2xs`}>
+                  Your big idea deserves a big impact. Let's collaborate and bring your vision to life with a product that captivates and converts. With proper tools, vision and expertise
+                </p>
+                </div>
+              </div>
+            </div>
+
+           
+            
           </div>
+          </section>
+
+              <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+            <h1
+            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            >
+            Say Hello?
+            </h1>
+            <img src='/spiral.png' className="w-24 rounded-full animate-spin duration-70000 h-auto absolute" />
+            <h1
+            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            >
+            Say Hello?
+            </h1>
+          
+            </section>
+
+            <Link href='mailto:hellotanzid@gmail.com'>
+            <h1
+            className={`${bioRhyme.className} text-center border px-10 py-25 hover:underline rounded-t-full text-[20vw] md:text-[11rem] font-bold italic`}
+            >
+            Hey@Tanzid
+            </h1>
+            </Link>
+
+            <h1
+            className={`${ibmPlexMono.className} text-center m-1 text-[2vw] md:text-[1rem] font-bold italic`}
+            >
+            C.TANZID.2026
+            </h1>
+            
+        
         </div>
   );
 }

@@ -1,29 +1,4 @@
 @import "tailwindcss";
 
-.chopa{
-  height: auto;
-  /* width: 180px; */
-  /* animation: chopa 3s ease-in-out 4s normal forwards; */
-  animation-iteration-count: infinite;
-}
 
-
-
-@keyframes chopa {
-  0% {
-    transform: translateY(0px);
-  }
-  25% {
-    transform: rotate(-20deg) translateY(-20px);
-  }
-  50% {
-    transform: rotate(0deg) translateY(0px);
-  }
-  75% {
-    transform: rotate(20deg) ;
-  }
-  100% {
-    transform: translateY(0px);
-  }
-}
 

@@ -20,6 +20,7 @@ const bioRhyme = Instrument_Serif({
 
 
 export default function Home() {
+  const [dance, setDance] = useState("");
   const [motionUnavailable, setMotionUnavailable] = useState(false);
   const [showMotionButton, setShowMotionButton] = useState(true);
   const [dw,setDw] = useState(0);
@@ -129,6 +130,8 @@ export default function Home() {
       if (!orientation) {
         setMotionUnavailable(true);
         return false;
+      }else{
+        setDance("Shake your phone, let's dance!")
       }
       try {
         if (typeof orientation.requestPermission === "function") {
@@ -395,7 +398,7 @@ export default function Home() {
                 }}
                 className={`${bioRhyme.className} mt-10 flex border border-[#7A1F3D] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
               >
-                {motionUnavailable ? "motion access unavailable" : "tilt your phone to make me wobble"}
+                {motionUnavailable ? "motion access unavailable" : "Click this button to make me wobble!"}
                 <span aria-hidden="true" className="m-1 rounded-full bg-[#7A1F3D] px-1 py-1 animate-pulse" />
               </button>
             )}

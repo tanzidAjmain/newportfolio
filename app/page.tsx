@@ -206,7 +206,7 @@ export default function Home() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const eye = root.current?.querySelector<HTMLElement>(".eye");
-    const pupil = eye?.querySelector<SVGCircleElement>(".eye-pupil");
+    const pupil = eye?.querySelector<SVGRectElement>(".eye-pupil");
     if (!eye || !pupil) return;
 
     const gaze = gsap.to(pupil, {
@@ -223,6 +223,7 @@ export default function Home() {
     const about = root.current?.querySelector<HTMLElement>(".about");
     const cow = root.current?.querySelectorAll<HTMLElement>(".cow-section h1");
     const nextCow = root.current?.querySelector<HTMLElement>(".next-cow");
+    const works = root.current?.querySelectorAll<HTMLElement>(".work-section h1");
 
     const aboutAnim = about && gsap.to(about, {
       opacity: 1,
@@ -262,8 +263,18 @@ export default function Home() {
       },
     });
 
-   
-
+    const worksAnim = works && gsap.to(works, {
+      opacity: 1,
+      y: -15,
+      stagger: 0.25,
+      ease: "power3.inOut",
+      scrollTrigger: {
+        trigger: works,
+        start: "top bottom",
+        end: "top center",
+        // scrub: 0.5,
+      },
+    });
 
     return () => {
       gaze.scrollTrigger?.kill();
@@ -274,7 +285,9 @@ export default function Home() {
       cowAnim?.kill();
       afterCowAnim?.scrollTrigger?.kill();
       afterCowAnim?.kill();
-      
+      worksAnim?.scrollTrigger?.kill();
+      worksAnim?.kill();
+
     };
   }, []);
 
@@ -393,7 +406,7 @@ export default function Home() {
 
             </div>
             <div className="fixed bottom-0 right-0 flex flex-row items-center justify-center gap-2">
-            <h1 className={` ${metana.className}  opacity-0 counter text-[#C34121] text-[25vw] md:text-[13vw] m-3 font-bold`}> 0
+            <h1 className={` ${metana.className} opacity-0 counter text-[#C34121] text-[20vw] md:text-[10vw] m-3 font-bold`}> 0
             </h1>
             </div>
           </div>
@@ -476,15 +489,15 @@ export default function Home() {
               This is Tanzid, a really friendly neighborhood BBA guy and a full stack Web Dev. with a knack for code, design and everything in between. Also good at<span className="text-[#C34121] text-6xl mx-1">dissecting</span>  creative fields and spectrum. I can help you with your niche to standout in this saturation.
             </p>
             {/* <p className="w-full text-start underline p-2 text-3xl">basically</p> */}
-             <p className={`bio text-[#F8DE8D] ${metana.className} my-10 m-4 text-justify sm:text-4xl`}><sup className={` ${geom.className} text-[#C34121]  text-lg text-end`}>( basically <br/></sup>
+             <p className={`bio text-[#F8DE8D] ${metana.className} text-lg my-10 m-4 text-justify sm:text-5xl`}><sup className={` ${geom.className} text-[#C34121]  text-lg text-end`}>( basically <br/></sup>
               Un-Shi*tifying the slop <br/> for <span className={` ${geom.className} text-[#C34121]  text-2xl mx-1`}>you )</span> 
             </p>
             </div>
           </div>
-          <div className="eye my-10 flex w-full flex-row items-center justify-center py-4" aria-label="Scroll down">
-            {/* <div> */}
-            <img src='/eyeback.png' className="w-35 -mt-4 absolute "/>
-            <svg viewBox="0 0 120 72" className="h-14 -mt-4 z-10 w-24 overflow-visible" role="img" aria-hidden="true">
+          <div className="eye my-10 flex w-full flex-col items-center justify-center py-4" aria-label="Scroll down">
+            <div className="relative grid aspect-square w-64 max-w-[82vw] place-items-center">
+            <img src='/eyeback.png' className="absolute animate-spin z-0 w-35" alt="" />
+            <svg viewBox="0 0 120 72" className="relative z-10 h-14 w-24 overflow-visible" role="img" aria-hidden="true">
               <defs>
                 <clipPath id="eye-shape-clip">
                   <path d="M8 36C20 17 39 8 60 8s40 9 52 28C100 55 81 64 60 64S20 55 8 36Z" />
@@ -492,11 +505,18 @@ export default function Home() {
               </defs>
               <path d="M8 36C20 17 39 8 60 8s40 9 52 28C100 55 81 64 60 64S20 55 8 36Z" fill="#D5D5D8" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
               <g clipPath="url(#eye-shape-clip)">
-                <circle className="eye-pupil" cx="60" cy="34" r="15" fill="currentColor" />
-                <circle className="eye-pupil" cx="65" cy="29" r="4" fill="#F4EDEF" />
+                {/* <circle className="eye-pupil" cx="60" cy="34" r="15" fill="currentColor" /> */}
+                {/* <circle className="eye-pupil" cx="65" cy="29" r="4" fill="#F4EDEF" /> */}
+                <rect className="eye-pupil" x="51" y="27" width="20" height="20" fill="currentColor" />
               </g>
             </svg>
-            {/* </div> */}
+            </div>
+            <div className="w-64 max-w-[82vw] overflow-hidden text-center text-xs font-bold uppercase tracking-[0.2em]" aria-label="Always focused">
+              <div className="focus-marquee flex w-max" aria-hidden="true">
+                <span className="shrink-0 pr-6">always focused&nbsp; ✦ &nbsp;always focused&nbsp; ✦ &nbsp;</span>
+                <span className="shrink-0 pr-6">always focused&nbsp; ✦ &nbsp;always focused&nbsp; ✦ &nbsp;</span>
+              </div>
+            </div>
           </div>
           </div>
           </div>
@@ -508,7 +528,7 @@ export default function Home() {
           </div>
 
           <section className="cow-section my-20 w-full shrink-0 flex flex-col justify-center items-center">
-            <img src='/cow.png' className=" opacity-25 contain-content absolute "/>
+            <img src='/cow.png' className=" opacity-20 contain-content absolute "/>
             <h1
             className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem] italic `}
             >
@@ -523,8 +543,8 @@ export default function Home() {
             <h1 className={` ${geom.className}  opacity-0 text-center text-[15vw] md:text-[6rem] `}>with :</h1>
             </section>
 
-            <section className=" next-cow opacity-0 my-20 w-full shrink-0 flex flex-col justify-center items-center">
-            <div className={` ${geom.className} border px-25 py-55 rounded-full text-center text-[2rem] flex flex-col items-center justify-center gap-2 m-5`}>
+            <section className=" next-cow opacity-0 px-20 w-full flex flex-col justify-center items-center">
+            <div className={` ${geom.className} border px-35 py-55 rounded-full text-center text-[2rem] flex flex-col items-center justify-center gap-2 m-5`}>
             <h1 className=" italic underline text-xl text-[#F8DE8D]">proper</h1>
               <h1 className="  w-auto whitespace-nowrap">Creative Direction</h1>
               <h1 className="  w-auto whitespace-nowrap">Branding</h1>
@@ -534,7 +554,7 @@ export default function Home() {
             </div>
             </section>
 
-          <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+          {/* <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
             <h1
             className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
             >
@@ -545,6 +565,22 @@ export default function Home() {
             className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
             >
             Selected Works
+            </h1>
+            </section> */}
+
+
+          <section className="work-section my-30 w-full shrink-0 flex flex-col justify-center items-center">
+            <img src='/showcase.png' className=" opacity-20  animate-bounce contain-content absolute "/>
+            <h1
+            className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem] italic `}
+            >
+              <sup className={` text-2xl`}> some </sup>
+            selected works
+            </h1>
+            <h1
+            className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem]  italic`}
+            >
+            selected works <sup className={` text-xl`}> of <br/><span className={` ${metana.className} text-2xl text-[#F8DE8D]`}>mine :</span></sup>
             </h1>
             </section>
 
@@ -552,9 +588,9 @@ export default function Home() {
           <div className="flex flex-col items-centers">
             {/* card */}
             <div className="max-w-2xl h-2xl w-auto p-2">
-              <div className={` ${ibmPlexMono.className} w-full flex-row flex items-center justify-end `}>
-                <Link href='https://byshunno.vercel.app'>
-                  <h1 className="text-[#7A1F3D] border p-2 cursor-pointer hover:underline text-xl my-5">
+              <div className={` ${geom.className}   w-full flex-row flex items-center justify-end `}>
+                <Link className="" href='https://byshunno.vercel.app'>
+                  <h1 className=" text-[#F8DE8D] p-2 cursor-pointer hover:underline  text-lg my-5">
                     SHUNNO/O/OSHIM
                   </h1>
                 </Link>
@@ -562,10 +598,10 @@ export default function Home() {
                 <Link href='https://byshunno.vercel.app'>
                   <img className="w-2xl h-auto border" src='/project.png' alt="Riptide project artwork" />
               </Link>
-              <div className="flex flex-col items-end justify-end py-4 gap-2">
-                <div className="flex flex-row items-center justify-between w-full">
-                <p className={`${bioRhyme.className} text-9xl px-10 py-10 border rounded-full`}>1</p>
-                <p className={`project-card-description ${bioRhyme.className} mx-3 max-w-2xs`}>
+              <div className="flex flex-col items-end justify-end py-5  gap-2">
+                <div className="flex  flex-row items-center justify-between w-full">
+                <p className={`${metana.className} text-5xl  px-15 py-13 border rounded-full`}>1</p>
+                <p className={`project-card-description ${geom.className} text-bold text-justify  text-[#F8DE8D]  mx-3 max-w-2xs`}>
                   Shunno O oshim is a Avant garde perfume house, Main objective was the design language that aligned with the extravagance while not being cluttered with low-cost backend management.
                 </p>
                 </div>
@@ -573,53 +609,50 @@ export default function Home() {
             </div>
 
              <div className="max-w-2xl h-2xl w-auto  mt-10 p-2">
-              <div className={` ${ibmPlexMono.className} w-full  flex-row flex items-start`}>
+              <div className={` ${geom.className} w-full  flex-row flex items-start`}>
                 <div className="w-full  flex flex-row justify-end " onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}>
-                  <h1 onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })} className="text-[#7A1F3D] p-2  border  cursor-pointer hover:underline text-xl my-5">
+                  <h1 onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })} className="text-[#F8DE8D] p-2    cursor-pointer hover:underline text-lg my-5">
                     YOUR PROJECT
                   </h1>
                 </div>
               </div>
-              <div>
+              <div onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })} className="cursor-pointer hover:underline">
                   <div className="max-w-2xl h-[40vh] w-auto  border" >
-                  <h1 className="p-2">LET'S BUILD THIS TOGETHER.</h1>
+                <h1 className={`p-2 ${geom.className}`}>LET'S BUILD THIS TOGETHER.</h1>
                   </div>
               </div>
               <div className="flex flex-col items-end justify-end py-4 gap-2">
                 <div className="flex flex-row items-center justify-between w-full">
-                <p className={`${bioRhyme.className} text-9xl px-10 py-10 border rounded-full`}>2</p>
-                <p className={`project-card-description ${bioRhyme.className} mx-3 max-w-2xs`}>
+                <p className={`${metana.className} px-15 py-13 text-5xl border rounded-full`}>2</p>
+                <p className={`project-card-description text-[#F8DE8D] ${geom.className} text-justify mx-3 max-w-2xs`}>
                   Your big idea deserves a big impact. Let's collaborate and bring your vision to life with a product that captivates and converts. With proper tools, vision and expertise
                 </p>
                 </div>
               </div>
             </div>
-
-           
-            
           </div>
           </section>
 
-              <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+           <section className="work-section my-30 w-full shrink-0 flex flex-col justify-center items-center">
             <h1
-            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            className={`${geom.className}  text-center text-[15vw] md:text-[6rem] italic `}
             >
-            Say Hello?
+              <sup className={` text-2xl`}> wanna </sup>
+            say hello ??
             </h1>
-            <img src='/spiral.png' className="w-24 rounded-full animate-spin duration-70000 h-auto absolute" />
             <h1
-            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            className={`${geom.className} text-center text-[15vw] md:text-[6rem]  italic`}
             >
-            Say Hello?
+            say hello  <sup className={` text-xl`}> to me ?? <br/><span className={` ${metana.className} text-2xl text-[#F8DE8D]`}>don't hesitate.</span></sup>
             </h1>
-          
+            <img src='/hi-cat.png' className=" absolute opacity-20 -mt-10 mb-10 contain-content w-screen sm:w-[85vw]"/>
             </section>
 
             <Link href='mailto:hellotanzid@gmail.com'>
             <h1
-            className={`${bioRhyme.className} text-center border px-10 py-25 hover:underline rounded-t-full text-[20vw] md:text-[11rem] font-bold italic`}
+            className={`${geom.className} text-center border px-10 py-20 hover:underline rounded-t-full text-[12vw] md:text-[5rem] font-bold `}
             >
-            Hey@Tanzid
+            hey@tanzid
             </h1>
             </Link>
 
@@ -629,7 +662,6 @@ export default function Home() {
             C.TANZID.2026
             </h1>
             
-        
         </div>
   );
 }

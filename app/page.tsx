@@ -496,7 +496,7 @@ export default function Home() {
           </div>
           <div className="eye my-10 flex w-full flex-col items-center justify-center py-4" aria-label="Scroll down">
             <div className="relative grid aspect-square w-64 max-w-[82vw] place-items-center">
-            <img src='/eyeback.png' className="absolute animate-spin z-0 w-35" alt="" />
+            <img src='/eb.png' className="absolute  z-0 w-35" alt="" />
             <svg viewBox="0 0 120 72" className="relative z-10 h-14 w-24 overflow-visible" role="img" aria-hidden="true">
               <defs>
                 <clipPath id="eye-shape-clip">
@@ -596,7 +596,7 @@ export default function Home() {
                 </Link>
               </div>
                 <Link href='https://byshunno.vercel.app'>
-                  <img className="w-2xl h-auto border" src='/project.png' alt="Riptide project artwork" />
+                  <img className="w-2xl h-auto border opacity-70 " src='/projects.png' alt="Riptide project artwork" />
               </Link>
               <div className="flex flex-col items-end justify-end py-5  gap-2">
                 <div className="flex  flex-row items-center justify-between w-full">

@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { IBM_Plex_Mono , Instrument_Serif} from "next/font/google";
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
@@ -7,6 +6,15 @@ import gsap from "gsap";
 import Link from "next/link";
 import { ScrollTrigger, SplitText } from "gsap/all";
 import Lenis from "lenis";
+import localFont from "next/font/local";
+
+const metana = localFont({
+  src: "./../public/fonts/metana.otf"
+});
+
+const geom = localFont({
+  src: "./../public/fonts/geom.otf"
+});
 
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--plex-mono",
@@ -139,6 +147,8 @@ export default function Home() {
           if (permission !== "granted") {
             setMotionUnavailable(true);
             return false;
+          }else{
+            setDance("Shake your phone, let's dance!")
           }
         }
         window.addEventListener("deviceorientation", onOrientation);
@@ -211,9 +221,10 @@ export default function Home() {
     });
 
     const about = root.current?.querySelector<HTMLElement>(".about");
-    if (!about) return;
+    const cow = root.current?.querySelectorAll<HTMLElement>(".cow-section h1");
+    const nextCow = root.current?.querySelector<HTMLElement>(".next-cow");
 
-    const aboutAnim = gsap.to(about, {
+    const aboutAnim = about && gsap.to(about, {
       opacity: 1,
       y: -15,
       ease: "none",
@@ -225,11 +236,45 @@ export default function Home() {
       },
     });
 
+   
+    const cowAnim = cow && gsap.to(cow, {
+      opacity: 1,
+      y: -10,
+      stagger: 0.25,
+      ease: "power3.inOut",
+      scrollTrigger: {
+        trigger: ".cow-section",
+        start: "top bottom",
+        end: "top center",
+        // scrub: 0.5,
+      },
+    });
+
+    const afterCowAnim = nextCow && gsap.to(nextCow, {
+      opacity: 1,
+      y: -15,
+      ease: "power3.inOut", 
+      scrollTrigger: {
+        trigger: nextCow,
+        start: "top bottom",
+        end: "top center",
+        // scrub: 0.5,
+      },
+    });
+
+   
+
+
     return () => {
       gaze.scrollTrigger?.kill();
       gaze.kill();
-      aboutAnim.scrollTrigger?.kill();
-      aboutAnim.kill();
+      aboutAnim?.scrollTrigger?.kill();
+      aboutAnim?.kill();
+      cowAnim?.scrollTrigger?.kill();
+      cowAnim?.kill();
+      afterCowAnim?.scrollTrigger?.kill();
+      afterCowAnim?.kill();
+      
     };
   }, []);
 
@@ -257,11 +302,6 @@ export default function Home() {
     const loadingTimeline = gsap.timeline();
     loadingTimeline
       .to({}, { duration: 0.2 })
-      .to(".pok",{
-        delay:1.4,
-        // opacity:0,
-        ease:"power3.inOut",
-      })
       .from(splitLoaderText.chars, {
         opacity:0,
         yPercent:110,
@@ -335,18 +375,25 @@ export default function Home() {
   }, []);
 
   return (
-        <div ref={root} className="min-h-screen w-full overflow-x-hidden flex flex-col justify-around items-center bg-[#D5D5D8] text-[#7A1F3D]">
+        <div ref={root} className="min-h-screen w-full overflow-x-hidden flex flex-col justify-around items-center bg-[#251721] text-[#C34121]">
           <div className="scroll-content flex w-full flex-col items-center">
-          <div className="loading-bar fixed inset-0 bg-[#D5D5D8] z-50 w-screen h-screen shrink-0 px-3">
-          
+          <div className="loading-bar fixed inset-0 bg-[#251721] z-50 w-screen h-screen shrink-0 px-3">
+
           <div className="flex w-full h-full flex-col items-center m-5 justify-center gap-4">
-             <img  src='/pokemon.png' alt=""  className='pok  h-auto w-[18vw] animate-bounce  -mt-10 md:w-[8vw] rounded-full '/>
-            <h1 className={`split ${bioRhyme.className} bold text-l md:text-2xl split-text text-[#7A1F3D] `}>
-              who's that pokemon?
+           <div className="flex">
+
+             {/* <img  src='/pokemon.png' alt=""  className='pok  h-auto w-[18vw] animate-bounce  -mt-10 md:w-[8vw] rounded-full '/> */}
+            <h1 className={` ${geom.className} opacity-50 bold text-l md:text-2xl split-text text-[#C34121] `}>
+              channel <span className="text-[#F8DE8D] animate-pulse"> :: </span> 
             </h1>
+            <h1 className={`split ${geom.className} bold text-l md:text-2xl split-text text-[#C34121] `}>
+               : tanzid.tv 
+            </h1>
+           </div>
+
             </div>
             <div className="fixed bottom-0 right-0 flex flex-row items-center justify-center gap-2">
-            <h1 className={` ${bioRhyme.className}  opacity-0 counter text-[#7A1F3D] text-[25vw] md:text-[13vw] m-3 font-bold`}> 0
+            <h1 className={` ${metana.className}  opacity-0 counter text-[#C34121] text-[25vw] md:text-[13vw] m-3 font-bold`}> 0
             </h1>
             </div>
           </div>
@@ -354,7 +401,7 @@ export default function Home() {
           <div className="flex w-full shrink-0 flex-row items-center mt-2 justify-between px-2 sm:px-4">
             
             {/* <div className="flex flex-row items-center justify-center gap-2"> */}
-             <p className={`p-2 text-l sm:text-l font-bold ${ibmPlexMono.className}`}>FOLIO.TANZID//</p>
+             <p className={`p-2 text-l sm:text-l font-bold ${geom.className}`}>tanzid.tv //</p>
              <img className="w-10 m-3 z-1 h-auto rounded-full  animate-spin duration-7000" src='/spiral.png'/>
             {/* </div> */}
 
@@ -376,46 +423,65 @@ export default function Home() {
            <div className="header flex min-h-0 flex-col items-center justify-center">
 
            <div className="min-h-full flex flex-col items-center justify-end gap-2">
-            <img
-              ref={imageRef}
-              src="/chopa3.png"
-              alt="Chopa mascot"
-              onPointerEnter={startWobble}
-              onPointerDown={startWobble}
-              onPointerMove={moveWobble}
-              onPointerUp={stopWobble}
-              onPointerCancel={stopWobble}
-              onPointerLeave={stopWobble}
-              style={{ touchAction: "pan-y" }}
-              className="h-auto -mb-20 w-[55vw] md:w-[14vw]"
-            />
-            {showMotionButton && dw<1000 && (
+            <div className="relative mt-20 grid aspect-square w-[82vw] max-w-115 place-items-center text-current">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 400 400"
+                className="absolute inset-0 h-full w-full animate-marquee-spin"
+              >
+                <defs>
+                  <path id="hello-there-circle" d="M 200,200 m -168,0 a 168,168 0 1,1 336,0 a 168,168 0 1,1 -336,0" />
+                </defs>
+                <text className={`${geom.className} fill-current text-[14px] font-bold  tracking-[3px]`}>
+                  <textPath href="#hello-there-circle" textLength="1010" lengthAdjust="spacing">
+                    hello there ! hello there ! hello there ! hello there  !
+                  </textPath>
+                </text>
+              </svg>
+              <img
+                ref={imageRef}
+                src="/chopa3.png"
+                alt="Chopa mascot"
+                onPointerEnter={startWobble}
+                onPointerDown={startWobble}
+                onPointerMove={moveWobble}
+                onPointerUp={stopWobble}
+                onPointerCancel={stopWobble}
+                onPointerLeave={stopWobble}
+                style={{ touchAction: "pan-y" }}
+                className="relative z-10 h-auto w-[55vw] md:w-[14vw]"
+              />
+            </div>
+            {showMotionButton && dw<1377 && (
+              <>
               <button
                 type="button"
                 onClick={async () => {
                   const started = await requestMotionRef.current?.();
                   if (started) setShowMotionButton(false);
                 }}
-                className={`${bioRhyme.className} mt-10 flex border border-[#7A1F3D] px-3 py-2 text-xs font-bold text-[#7A1F3D]`}
-              >
+                className={`${bioRhyme.className} my-10 flex border border-[#C34121] px-3 py-2 text-xs font-bold text-[#C34121] hover:bg-[#C34121] hover:text-[#251721]`}
+                >
                 {motionUnavailable ? "motion access unavailable" : "Click this button to make me wobble!"}
                 <span aria-hidden="true" className="m-1 rounded-full bg-[#7A1F3D] px-1 py-1 animate-pulse" />
               </button>
+              <h1 className={`${geom.className} text-xs text-[#C34121]`}>{dance}</h1>
+                </>
             )}
 
             <div className="w-full flex justify-center flex-col">
-            <h1
-                className={`${bioRhyme.className} text-center text-[23vw] md:text-[11rem] font-bold mt-10`}
-                >
-            hello there
-            </h1>
-
-          <div className="flex flex-row px-4 text-left w-auto max-w-2xl items-center sm:px-4">
-            <p className={`bio opacity-0 ${bioRhyme.className} mb-10  text-justify sm:text-lg`}>
-              This is Tanzid, a really friendly neighborhood BBA guy and a full stack Web Dev. having a knack for code, design, and everything in between. Also Good in arts and dissecting creative fields and spectrum. I can help you with your niche to standout in this saturation.
+          <div className="flex flex-col sm:flex-row h-full justify-center p-10 w-full items-center ">
+            <div className="flex flex-col items-center justify-center gap-2">
+            <p className={` ${geom.className} text-center max-w-xs sm:max-w-2xl sm:text-xl my-10 `}>
+              This is Tanzid, a really friendly neighborhood BBA guy and a full stack Web Dev. with a knack for code, design and everything in between. Also good at<span className="text-[#C34121] text-6xl mx-1">dissecting</span>  creative fields and spectrum. I can help you with your niche to standout in this saturation.
             </p>
+            {/* <p className="w-full text-start underline p-2 text-3xl">basically</p> */}
+             <p className={`bio text-[#F8DE8D] ${metana.className} my-10 m-4 text-justify sm:text-4xl`}><sup className={` ${geom.className} text-[#C34121]  text-lg text-end`}>( basically <br/></sup>
+              Un-Shi*tifying the slop <br/> for <span className={` ${geom.className} text-[#C34121]  text-2xl mx-1`}>you )</span> 
+            </p>
+            </div>
           </div>
-          <div className="eye flex w-full flex-row items-center justify-center py-4" aria-label="Scroll down">
+          <div className="eye my-10 flex w-full flex-row items-center justify-center py-4" aria-label="Scroll down">
             {/* <div> */}
             <img src='/eyeback.png' className="w-35 -mt-4 absolute "/>
             <svg viewBox="0 0 120 72" className="h-14 -mt-4 z-10 w-24 overflow-visible" role="img" aria-hidden="true">
@@ -441,28 +507,30 @@ export default function Home() {
 
           </div>
 
-          <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
+          <section className="cow-section my-20 w-full shrink-0 flex flex-col justify-center items-center">
+            <img src='/cow.png' className=" opacity-25 contain-content absolute "/>
             <h1
-            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem] italic `}
             >
-            All About
+              <sup className={` text-2xl`}> I'm </sup>
+            all about
             </h1>
-            <img src='/spiral.png' className="w-24 rounded-full animate-spin duration-70000 h-auto absolute" />
             <h1
-            className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
+            className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem]  italic`}
             >
-            All About
+            all about <sup className={` text-xl`}> managing the cow <br/><span className={` ${metana.className} text-2xl text-[#F8DE8D]`}>better</span></sup>
             </h1>
+            <h1 className={` ${geom.className}  opacity-0 text-center text-[15vw] md:text-[6rem] `}>with :</h1>
             </section>
 
-            <section className="min-h-screen w-full shrink-0 flex flex-col justify-center items-center">
-            <div className={` ${bioRhyme.className} about opacity-0 border px-25 py-35 rounded-full text-center text-[3rem] flex flex-col items-center justify-center gap-2 `}>
-            <img src='/eyeback.png' className="w-35 -mt-4  "/>
-              <h1 className="">Creative Direction</h1>
-              <h1>Branding</h1>
-              <h1>Web Design</h1>
-              <h1>Front-End</h1>
-              <h1>Back-End</h1>
+            <section className=" next-cow opacity-0 my-20 w-full shrink-0 flex flex-col justify-center items-center">
+            <div className={` ${geom.className} border px-25 py-55 rounded-full text-center text-[2rem] flex flex-col items-center justify-center gap-2 m-5`}>
+            <h1 className=" italic underline text-xl text-[#F8DE8D]">proper</h1>
+              <h1 className="  w-auto whitespace-nowrap">Creative Direction</h1>
+              <h1 className="  w-auto whitespace-nowrap">Branding</h1>
+              <h1 className=" w-auto whitespace-nowrap">Web Design</h1>
+              <h1 className=" w-auto whitespace-nowrap">Front-End</h1>
+              <h1 className="  w-auto whitespace-nowrap">Back-End</h1>
             </div>
             </section>
 

@@ -86,7 +86,9 @@ export default function TvEffect() {
     let previousFrame = performance.now();
 
     const resize = () => {
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      const width = window.visualViewport?.width ?? window.innerWidth;
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      renderer.setSize(width, height);
       renderer.getDrawingBufferSize(material.uniforms.uResolution.value);
     };
     resize();
@@ -95,6 +97,7 @@ export default function TvEffect() {
     const updateScroll = () => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       scrollTarget = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      canvas.parentElement?.style.setProperty("--scroll-energy", String(Math.min(1, Math.abs(scrollTarget) * 2 + (window.scrollY > 0 ? 0.15 : 0))));
       window.clearTimeout(scrollTimeout);
       scrollTimeout = window.setTimeout(() => { scrollTarget = 0; }, 120);
     };
@@ -110,9 +113,13 @@ export default function TvEffect() {
       renderer.render(scene, camera);
     });
     window.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("scroll", resize);
 
     return () => {
       window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("scroll", resize);
       window.removeEventListener("scroll", updateScroll);
       window.clearTimeout(scrollTimeout);
       renderer.setAnimationLoop(null);
@@ -124,6 +131,7 @@ export default function TvEffect() {
 
   return (
     <div aria-hidden="true" className="tv-effect">
+      <div className="crt-overlay" />
       <div className="tv-lens" />
       <canvas ref={canvasRef} />
     </div>

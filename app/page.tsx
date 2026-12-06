@@ -513,8 +513,8 @@ export default function Home() {
             </div>
             <div className="w-64 max-w-[82vw] overflow-hidden text-center text-xs font-bold uppercase tracking-[0.2em]" aria-label="Always focused">
               <div className="focus-marquee flex w-max" aria-hidden="true">
-                <span className="shrink-0 pr-6">always focused&nbsp; ✦ &nbsp;always focused&nbsp; ✦ &nbsp;</span>
-                <span className="shrink-0 pr-6">always focused&nbsp; ✦ &nbsp;always focused&nbsp; ✦ &nbsp;</span>
+                <span className="shrink-0 pr-3">complimentary full focus for you&nbsp; ✦ &nbsp;complimentary full focus for you&nbsp; ✦ &nbsp;</span>
+                <span className="shrink-0 pr-3">complimentary full focus for you&nbsp; ✦ &nbsp;complimentary full focus for younbsp; ✦ &nbsp;</span>
               </div>
             </div>
           </div>
@@ -637,7 +637,7 @@ export default function Home() {
             <h1
             className={`${geom.className}  text-center text-[15vw] md:text-[6rem] italic `}
             >
-              <sup className={` text-2xl`}> wanna </sup>
+              <sup className={` text-xl`}> wanna </sup>
             say hello ??
             </h1>
             <h1

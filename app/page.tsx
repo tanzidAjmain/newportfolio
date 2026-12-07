@@ -39,6 +39,33 @@ export default function Home() {
   const requestMotionRef = useRef<(() => Promise<boolean>) | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const loadingActive = useRef(true);
+  const dvdRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const dvd = dvdRef.current;
+    const bounds = dvd?.parentElement;
+    if (!dvd || !bounds) return;
+
+    let x = 0;
+    let y = 0;
+    let vx = .4;
+    let vy = .1;
+    let frame: number;
+    const animate = () => {
+      const maxX = Math.max(0, bounds.clientWidth - dvd.offsetWidth);
+      const maxY = Math.max(0, bounds.clientHeight - dvd.offsetHeight);
+      x += vx;
+      y += vy;
+      if (x <= 0 || x >= maxX) vx *= -1;
+      if (y <= 0 || y >= maxY) vy *= -1;
+      x = Math.min(maxX, Math.max(0, x));
+      y = Math.min(maxY, Math.max(0, y));
+      dvd.style.transform = `translate(${x}px, ${y}px)`;
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const startWobble = (event: PointerEvent<HTMLImageElement>) => {
     if (!desktopPointer.current || !imageRef.current) return;
@@ -411,25 +438,13 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex w-full shrink-0 flex-row items-center mt-2 justify-between px-2 sm:px-4">
+          <div className="relative flex h-28 w-full  flex-row items-center mt-2 justify-between overflow-hidden px-2 sm:px-4">
             
-            {/* <div className="flex flex-row items-center justify-center gap-2"> */}
              <p className={`p-2 text-l sm:text-l font-bold ${geom.className}`}>tanzid.tv //</p>
-             <img className="w-10 m-3 z-1 h-auto rounded-full  animate-spin duration-7000" src='/spiral.png'/>
-            {/* </div> */}
+            <div className=" h-30 w-30 flex items-center justify-center relative">
+             <img ref={dvdRef} className="dvd absolute left-0 top-0 w-25 z-1 h-auto rounded-full" src='/dvd.png'/>
+            </div>
 
-          {/* <div className="flex flex-row items-center justify-center gap-2">
-
-          <div className="m-1 flex shrink-0 flex-row items-center justify-center border-l-2 border-[#7A1F3D] bg-[#BBDF32] p-1 font-bold cursor-pointer hover:scale-105">
-          <a href='mailto:hellotanzid@gmail.com' className={`${ibmPlexMono.className} pl-3 text-sm text-[#7A1F3D]`}>say hi</a>
-          <div className="h-2 w-2 animate-pulse  bg-[#7A1F3D] m-3"></div>
-          </div>
-          <div>
-            <Link href='https://www.instagram.com/tanzid_akashe/' target="_blank" className="flex items-center justify-center">
-              <img  src="/instagram.svg"  className="bg-[#BBDF32]  stroke-[#7A1F3D] border-l-2 border-[#7A1F3D] p-2 " alt="" />
-            </Link>
-          </div>
-          </div> */}
           </div>
 
           <div className="heroText flex w-full flex-col items-center justify-center gap-2 px-4">
@@ -507,7 +522,7 @@ export default function Home() {
               <g clipPath="url(#eye-shape-clip)">
                 {/* <circle className="eye-pupil" cx="60" cy="34" r="15" fill="currentColor" /> */}
                 {/* <circle className="eye-pupil" cx="65" cy="29" r="4" fill="#F4EDEF" /> */}
-                <rect className="eye-pupil" x="51" y="27" width="20" height="20" fill="currentColor" />
+                <rect className="eye-pupil" x="51" y="22" width="20" height="20" fill="currentColor" />
               </g>
             </svg>
             </div>

@@ -440,7 +440,7 @@ export default function Home() {
 
           <div className="relative flex h-28 w-full  flex-row items-center mt-2 justify-between overflow-hidden px-2 sm:px-4">
             
-             <p className={`p-2 text-l sm:text-l font-bold ${geom.className}`}>tanzid.tv //</p>
+             <p className={`p-2 text-lg sm:text-lg font-bold ${geom.className}`}> tanzid.tv //</p>
             <div className=" h-30 w-30 flex items-center justify-center relative">
              <img ref={dvdRef} className="dvd absolute left-0 top-0 w-25 z-1 h-auto rounded-full" src='/dvd.png'/>
             </div>

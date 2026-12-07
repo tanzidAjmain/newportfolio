@@ -9,7 +9,7 @@ import Lenis from "lenis";
 import localFont from "next/font/local";
 
 const metana = localFont({
-  src: "./../public/fonts/metana.otf"
+  src: "./../public/fonts/bocum.otf"
 });
 
 const geom = localFont({
@@ -480,7 +480,7 @@ export default function Home() {
                 className="relative z-10 h-auto w-[55vw] md:w-[14vw]"
               />
             </div>
-            {showMotionButton && dw<1377 && (
+            {showMotionButton && dw<1377  && (
               <>
               <button
                 type="button"
@@ -504,7 +504,7 @@ export default function Home() {
               This is Tanzid, a really friendly neighborhood BBA guy and a full stack Web Dev. with a knack for code, design and everything in between. Also good at<span className="text-[#C34121] text-6xl mx-1">dissecting</span>  creative fields and spectrum. I can help you with your niche to standout in this saturation.
             </p>
             {/* <p className="w-full text-start underline p-2 text-3xl">basically</p> */}
-             <p className={`bio text-[#F8DE8D] ${metana.className} text-lg my-10 m-4 text-justify sm:text-5xl`}><sup className={` ${geom.className} text-[#C34121]  text-lg text-end`}>( basically <br/></sup>
+             <p className={`bio text-[#F8DE8D] ${metana.className} text-3xl  my-10 m-4 text-justify sm:text-5xl`}><sup className={` ${geom.className} text-[#C34121]  text-lg text-end`}>( basically <br/></sup>
               Un-Shi*tifying the slop <br/> for <span className={` ${geom.className} text-[#C34121]  text-2xl mx-1`}>you )</span> 
             </p>
             </div>
@@ -553,7 +553,7 @@ export default function Home() {
             <h1
             className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem]  italic`}
             >
-            all about <sup className={` text-xl`}> managing the cow <br/><span className={` ${metana.className} text-2xl text-[#F8DE8D]`}>better</span></sup>
+            all about <sup className={` text-xl`}> managing the cow <br/><span className={` ${metana.className} text-3xl text-[#F8DE8D]`}>better</span></sup>
             </h1>
             <h1 className={` ${geom.className}  opacity-0 text-center text-[15vw] md:text-[6rem] `}>with :</h1>
             </section>
@@ -595,7 +595,7 @@ export default function Home() {
             <h1
             className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem]  italic`}
             >
-            selected works <sup className={` text-xl`}> of <br/><span className={` ${metana.className} text-2xl text-[#F8DE8D]`}>mine :</span></sup>
+            selected works <sup className={` text-xl`}> of <br/><span className={` ${metana.className} text-3xl text-[#F8DE8D]`}>mine :</span></sup>
             </h1>
             </section>
 
@@ -658,7 +658,7 @@ export default function Home() {
             <h1
             className={`${geom.className} text-center text-[15vw] md:text-[6rem]  italic`}
             >
-            say hello  <sup className={` text-xl`}> to me ?? <br/><span className={` ${metana.className} text-2xl text-[#F8DE8D]`}>don't hesitate.</span></sup>
+            say hello  <sup className={` text-xl`}> to me ?? <br/><span className={` ${metana.className} text-3xl text-[#F8DE8D]`}>don't hesitate.</span></sup>
             </h1>
             <img src='/hi-cat.png' className=" absolute opacity-20 -mt-10 mb-10 contain-content w-screen sm:w-[85vw]"/>
             </section>

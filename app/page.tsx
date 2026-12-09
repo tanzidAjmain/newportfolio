@@ -204,7 +204,7 @@ export default function Home() {
     if (!cardDescriptions?.length) return;
 
     const splits = Array.from(cardDescriptions, (description) =>
-      new SplitText(description, { type: "words" }),
+      new SplitText(description, { type: "words", aria: "none" }),
     );
 
     const animations = splits.map((split, index) =>
@@ -416,7 +416,7 @@ export default function Home() {
   }, []);
 
   return (
-        <div ref={root} className="min-h-screen w-full overflow-x-hidden flex flex-col justify-around items-center bg-[#251721] text-[#C34121]">
+        <main ref={root} className="min-h-screen w-full overflow-x-hidden flex flex-col justify-around items-center bg-[#251721] text-[#C34121]">
           <div className="scroll-content flex w-full flex-col items-center">
           <div className="loading-bar fixed inset-0 bg-[#251721] z-50 w-screen h-screen shrink-0 px-3">
 
@@ -506,11 +506,11 @@ export default function Home() {
             </p>
             {/* <p className="w-full text-start underline p-2 text-3xl">basically</p> */}
              <p className={`bio text-[#F8DE8D] ${metana.className} text-3xl  my-10 m-4 text-justify sm:text-5xl`}><sup className={` ${geom.className} text-[#C34121]  text-lg text-end`}>( basically <br/></sup>
-              Un-Shi*tifying the slop <br/> for <span className={` ${geom.className} text-[#C34121]  text-2xl mx-1`}>you )</span> 
+              Un-Shi*tifying the slop <br/> for <span className={` ${geom.className} text-[#C34121]  text-2xl mx-1`}>you )</span>
             </p>
             </div>
           </div>
-          <div className="eye my-10 flex w-full flex-col items-center justify-center py-4" aria-label="Scroll down">
+          <div className="eye my-10 flex w-full flex-col items-center justify-center py-4">
             <div className="relative grid aspect-square w-64 max-w-[82vw] place-items-center">
             <img src='/eb.png' className="absolute  z-0 w-35" alt="" />
             <svg viewBox="0 0 120 72" className="relative z-10 h-14 w-24 overflow-visible" role="img" aria-hidden="true">
@@ -527,7 +527,8 @@ export default function Home() {
               </g>
             </svg>
             </div>
-            <div className="w-64 max-w-[82vw] overflow-hidden text-center text-xs font-bold uppercase tracking-[0.2em]" aria-label="Always focused">
+            <div className="w-64 max-w-[82vw] overflow-hidden text-center text-xs font-bold uppercase tracking-[0.2em]">
+              <span className="sr-only">Complimentary full focus for you.</span>
               <div className="focus-marquee flex w-max" aria-hidden="true">
                 <span className="shrink-0 pr-3">complimentary full focus for you&nbsp; ✦ &nbsp;complimentary full focus for you&nbsp; ✦ &nbsp;</span>
                 <span className="shrink-0 pr-3">complimentary full focus for you&nbsp; ✦ &nbsp;complimentary full focus for younbsp; ✦ &nbsp;</span>
@@ -576,7 +577,7 @@ export default function Home() {
             >
             Selected Works
             </h1>
-            <img src='/spiral.png' className="w-24 rounded-full animate-spin duration-70000 h-auto absolute" />
+            <img src='/spiral.png' className="w-24 rounded-full animate-spin duration-70000 h-auto absolute" alt="" />
             <h1
             className={`${bioRhyme.className} text-center text-[20vw] md:text-[11rem] font-bold italic`}
             >
@@ -678,6 +679,6 @@ export default function Home() {
             C.TANZID.2026
             </h1>
             
-        </div>
+        </main>
   );
 }

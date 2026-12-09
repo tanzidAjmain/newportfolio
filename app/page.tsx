@@ -23,7 +23,8 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 const bioRhyme = Instrument_Serif({
- weight:'400'
+ weight: '400',
+ subsets: ["latin"],
 });
 
 
@@ -442,7 +443,7 @@ export default function Home() {
             
              <p className={`p-2 text-lg sm:text-lg font-bold ${geom.className}`}> tanzid.tv //</p>
             <div className=" h-30 w-30 flex items-center justify-center relative">
-             <img ref={dvdRef} className="dvd absolute left-0 top-0 w-25 z-1 h-auto rounded-full" src='/dvd.png'/>
+             <img ref={dvdRef} className="dvd absolute left-0 top-0 w-25 z-1 h-auto rounded-full" src='/dvd.png' alt="" />
             </div>
 
           </div>
@@ -543,7 +544,7 @@ export default function Home() {
           </div>
 
           <section className="cow-section my-20 w-full shrink-0 flex flex-col justify-center items-center">
-            <img src='/cow.png' className=" opacity-20 contain-content absolute "/>
+            <img src='/cow.png' className=" opacity-20 contain-content absolute " alt="" />
             <h1
             className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem] italic `}
             >
@@ -585,7 +586,7 @@ export default function Home() {
 
 
           <section className="work-section my-30 w-full shrink-0 flex flex-col justify-center items-center">
-            <img src='/showcase.png' className=" opacity-20  animate-bounce contain-content absolute "/>
+            <img src='/showcase.png' className=" opacity-20  animate-bounce contain-content absolute " alt="" />
             <h1
             className={`${geom.className} opacity-0 text-center text-[15vw] md:text-[6rem] italic `}
             >
@@ -660,7 +661,7 @@ export default function Home() {
             >
             say hello  <sup className={` text-xl`}> to me ?? <br/><span className={` ${metana.className} text-3xl text-[#F8DE8D]`}>don't hesitate.</span></sup>
             </h1>
-            <img src='/hi-cat.png' className=" absolute opacity-20 -mt-10 mb-10 contain-content w-screen sm:w-[85vw]"/>
+            <img src='/hi-cat.png' className=" absolute opacity-20 -mt-10 mb-10 contain-content w-screen sm:w-[85vw]" alt="" />
             </section>
 
             <Link href='mailto:hellotanzid@gmail.com'>
